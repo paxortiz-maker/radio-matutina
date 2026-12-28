@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tu Radio Matutina — Vivo</title>
+  <!-- Open Graph / WhatsApp link preview meta tags -->
+  <meta property="og:title" content="Tu Radio Matutina — Vivo" />
+  <meta property="og:description" content="Una canción tranquila y unas notas para escuchar sin prisas." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#d6e8ff" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100svh;
+      background: linear-gradient(160deg, #eaf4ff 0%, #d6e8ff 50%, #c5e0ff 100%);
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overflow-x: hidden;
+    }
+
+    /* Gentle floating pastel blur orbs */
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(12px, -16px) scale(1.06); }
+    }
+
+    .ambient-orb {
+      animation: floatOrb 12s ease-in-out infinite;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Animated vinyl record */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-disc {
+      animation: spinVinyl 11s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.is-playing {
+      animation-play-state: running;
+    }
+
+    /* Moving tonearm */
+    .tonearm {
+      transform-origin: 82% 18%;
+      transform: rotate(-24deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tonearm.is-playing {
+      transform: rotate(3deg);
+    }
+
+    /* Gentle bobbing for Yuki while music plays */
+    @keyframes yukiBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1.5deg); }
+    }
+
+    .yuki-avatar.is-playing {
+      animation: yukiBob 2.4s ease-in-out infinite;
+    }
+
+    /* Custom range slider for audio progress */
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.32);
+    }
+
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -4px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].scrubber:active::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+
+    input[type="range"].scrubber::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.32);
+    }
+
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Subtle floating musical notes / sparkles while audio plays */
+    @keyframes floatNote {
+      0% {
+        opacity: 0;
+        transform: translate(0, 12px) scale(0.75) rotate(-8deg);
+      }
+      20% {
+        opacity: 0.78;
+      }
+      80% {
+        opacity: 0.55;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--drift-x, 16px), -68px) scale(1.08) rotate(12deg);
+      }
+    }
+
+    .floating-note {
+      position: absolute;
+      pointer-events: none;
+      color: #0284c7;
+      font-size: 15px;
+      line-height: 1;
+      opacity: 0;
+      animation: floatNote 2.8s ease-out forwards;
+      filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.35));
+    }
+
+    /* Dynamic card deck transitions */
+    .cards-viewport {
+      touch-action: pan-y;
+      overflow: hidden;
+    }
+
+    .cards-track {
+      display: flex;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .deck-card {
+      flex: 0 0 100%;
+      width: 100%;
+      opacity: 0.55;
+      transform: scale(0.96);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .deck-card.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .dot-indicator {
+      transition: width 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="relative text-slate-800 antialiased flex flex-col items-center justify-center px-4 py-8">
+
+  <!-- Soft Floating Ambient Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <div class="ambient-orb absolute -top-16 -left-16 w-72 h-72 rounded-full bg-sky-200/55 blur-3xl"></div>
+    <div class="ambient-orb absolute bottom-8 -right-20 w-80 h-80 rounded-full bg-blue-200/50 blur-3xl" style="animation-delay: -5s;"></div>
+    <div class="ambient-orb absolute top-1/2 -left-12 w-56 h-56 rounded-full bg-[#c5e0ff]/60 blur-3xl" style="animation-delay: -8s;"></div>
+  </div>
+
+  <!-- Local HTML5 Audio Element for testing Vivo -->
+  <audio id="audioPlayer" src="vivo.mp3" preload="metadata"></audio>
+
+  <main class="w-full max-w-md flex flex-col gap-5">
+
+    <!-- Header with Yuki Illustration -->
+    <header class="flex items-center justify-between gap-3 px-1">
+      <div class="min-w-0">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600/90">
+          Para ti
+        </p>
+        <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-slate-800 leading-tight">
+          Una canción hoy
+        </h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Dale play y lee las tarjetas con calma.
+        </p>
+      </div>
+
+      <!-- Minimalist SVG of Yuki the white cat wearing pastel blue headphones -->
+      <div id="yuki-avatar" class="yuki-avatar shrink-0 w-16 h-16 rounded-2xl bg-white/75 border border-white/95 shadow-sm flex items-center justify-center" aria-hidden="true">
+        <svg viewBox="0 0 80 80" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 42C18 25.5 27.8 16 40 16C52.2 16 62 25.5 62 42" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+          <path d="M23 33L21 19L33 27Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M57 33L59 19L47 27Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M25.5 29.5L24.5 22.5L30.5 26.5Z" fill="#fce7f3"/>
+          <path d="M54.5 29.5L55.5 22.5L49.5 26.5Z" fill="#fce7f3"/>
+          <ellipse cx="40" cy="46" rx="22" ry="18.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+          <path d="M19 47L15 45.5M19 51L15.5 52M61 47L65 45.5M61 51L64.5 52" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="28.5" cy="49.5" rx="3.4" ry="2" fill="#fde2e4" opacity="0.85"/>
+          <ellipse cx="51.5" cy="49.5" rx="3.4" ry="2" fill="#fde2e4" opacity="0.85"/>
+          <path d="M30 44.5C31.2 42.8 33.8 42.8 35 44.5" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <path d="M45 44.5C46.2 42.8 48.8 42.8 50 44.5" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40" cy="47.5" r="1.4" fill="#f9a8d4"/>
+          <path d="M37.5 50.2C38.6 51.3 39.4 51.3 40 50.2C40.6 51.3 41.4 51.3 42.5 50.2" stroke="#64748b" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="12.5" y="38" width="9" height="16" rx="4.5" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="58.5" y="38" width="9" height="16" rx="4.5" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- Single-Track Player Card -->
+    <section class="glass-card rounded-3xl p-5 flex flex-col gap-5">
+
+      <!-- Track Title -->
+      <div class="text-center">
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-600">
+          Gustavo Cerati
+        </p>
+        <h2 class="font-serif-editorial text-2xl font-semibold text-slate-800 leading-snug mt-0.5">
+          Vivo
+        </h2>
+      </div>
+
+      <!-- Vinyl Turntable -->
+      <div class="flex items-center justify-center py-1">
+        <div class="relative w-48 h-48 sm:w-52 sm:h-52">
+          <!-- Container for subtle floating notes & sparkles when playing -->
+          <div id="floating-notes-layer" class="absolute -inset-4 pointer-events-none overflow-visible z-10" aria-hidden="true"></div>
+          <div class="absolute inset-2 rounded-full bg-slate-900/10 blur-xl"></div>
+
+          <!-- Vinyl Disc -->
+          <div id="vinyl-disc" class="vinyl-disc relative w-full h-full rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 shadow-xl flex items-center justify-center border-4 border-slate-900/90">
+            <!-- Vinyl Grooves -->
+            <div class="absolute inset-3 rounded-full border border-white/10"></div>
+            <div class="absolute inset-6 rounded-full border border-white/5"></div>
+            <div class="absolute inset-9 rounded-full border border-white/10"></div>
+            <div class="absolute inset-12 rounded-full border border-white/5"></div>
+
+            <!-- Subtle light reflection -->
+            <div class="absolute inset-0 rounded-full bg-[conic-gradient(from_40deg,transparent_0deg,rgba(255,255,255,0.08)_45deg,transparent_90deg,transparent_220deg,rgba(255,255,255,0.08)_265deg,transparent_310deg)]"></div>
+
+            <!-- Center Label -->
+            <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-sky-200 via-sky-300 to-blue-300 border-2 border-white/80 shadow-inner flex flex-col items-center justify-center text-center px-1">
+              <div class="w-3 h-3 rounded-full bg-slate-900 border border-white/70"></div>
+            </div>
+          </div>
+
+          <!-- Tonearm SVG -->
+          <svg id="tonearm" class="tonearm absolute -top-2 -right-3 w-24 h-36 pointer-events-none z-20 drop-shadow-md" viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="82" cy="27" r="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="82" cy="27" r="5" fill="#64748b"/>
+            <path d="M82 27L76 92L64 114" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M82 27L76 92L64 114" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="57" y="109" width="12" height="18" rx="3" transform="rotate(28 63 118)" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Playback Controls & Scrubber -->
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-1.5">
+          <input
+            id="progress-scrubber"
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+            aria-label="Progreso de la canción"
+            class="scrubber w-full"
+          />
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 tabular-nums px-0.5">
+            <span id="current-time">0:00</span>
+            <span id="duration-time">0:00</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+          <button
+            id="btn-play"
+            type="button"
+            aria-label="Reproducir o pausar canción"
+            class="w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 active:scale-95 text-white shadow-lg shadow-sky-500/30 flex items-center justify-center transition"
+          >
+            <svg id="icon-play" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            <svg id="icon-pause" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Missing File Reminder Badge -->
+        <p id="missing-badge" class="hidden text-center text-[11.5px] font-medium text-amber-800 bg-amber-100/80 border border-amber-200/80 rounded-xl px-3 py-2">
+          Asegúrate de colocar <code class="font-semibold">vivo.mp3</code> en la misma carpeta que este archivo.
+        </p>
+      </div>
+    </section>
+
+    <!-- Dynamic Interactive Card Carousel / Deck -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4" aria-label="Tarjetas de la canción">
+      <div class="flex items-center justify-between gap-2">
+        <span id="deck-label" class="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-600">
+          1 / 4 · Frase destacada
+        </span>
+        <button
+          id="btn-sync-toggle"
+          type="button"
+          class="text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-sky-100/80 text-sky-700 border border-sky-200/70 transition hover:bg-sky-200/70"
+          aria-pressed="true"
+        >
+          Auto-avance: activo
+        </button>
+      </div>
+
+      <!-- Swipeable viewport -->
+      <div id="cards-viewport" class="cards-viewport rounded-2xl">
+        <div id="cards-track" class="cards-track">
+
+          <!-- Card 1: Frase destacada -->
+          <article class="deck-card is-active px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
+            <blockquote class="font-serif-editorial italic text-[19px] sm:text-[20px] text-slate-800 leading-relaxed pl-3.5 border-l-2 border-sky-400">
+              “El fin de amar es sentirse más vivo.”
+            </blockquote>
+            <p class="text-xs font-medium text-slate-500 pl-3.5">
+              — Gustavo Cerati <span class="text-slate-400">(Vivo)</span>
+            </p>
+          </article>
+
+          <!-- Card 2: Un pensamiento (cariño) -->
+          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Un pensamiento
+            </p>
+            <p class="text-[15px] text-slate-700 leading-relaxed">
+              Cariño, escuchar esta canción recuerda esa calma bonita de compartir el momento sin prisas, dejando que las cosas simplemente fluyan bien.
+            </p>
+          </article>
+
+          <!-- Card 3: Pequeño detalle (mi Nadia) -->
+          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Pequeño detalle
+            </p>
+            <p class="text-[15px] text-slate-700 leading-relaxed">
+              No hace falta un motivo grande para dejar algo bonito sonando al empezar el día, mi Nadia. Solo pensé que esta vibra iba perfecto contigo.
+            </p>
+          </article>
+
+          <!-- Card 4: Cierre (cariño + exact signature) -->
+          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
+            <p class="text-[15px] text-slate-700 leading-relaxed">
+              Ojalá lo que venga hoy sea tranquilo y ligero, cariño. Que la música te acompañe bien en todo lo que hagas.
+            </p>
+            <p class="font-serif-editorial italic text-[16px] text-slate-600 text-right pt-1">
+              Con mucho cariño, -P
+            </p>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Navigation Controls: Previous / Dots / Next -->
+      <div class="flex items-center justify-between pt-1">
+        <button
+          id="btn-prev-card"
+          type="button"
+          aria-label="Tarjeta anterior"
+          class="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center shadow-sm active:scale-95 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2" role="tablist" aria-label="Indicadores de tarjeta">
+          <button type="button" class="dot-indicator h-2 w-6 rounded-full bg-sky-500" data-index="0" aria-label="Ver tarjeta 1"></button>
+          <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="1" aria-label="Ver tarjeta 2"></button>
+          <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="2" aria-label="Ver tarjeta 3"></button>
+          <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="3" aria-label="Ver tarjeta 4"></button>
+        </div>
+
+        <button
+          id="btn-next-card"
+          type="button"
+          aria-label="Siguiente tarjeta"
+          class="w-9 h-9 rounded-full bg-white/80 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center shadow-sm active:scale-95 transition"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+    <footer class="text-center text-[11.5px] text-slate-500/90 pb-2 px-2">
+      <p class="font-serif-editorial italic">
+        Para Nadia: que hoy el día te trate tan bonito como tú haces sentir a quienes te rodean.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    const audio = document.getElementById("audioPlayer");
+    const vinylDisc = document.getElementById("vinyl-disc");
+    const tonearm = document.getElementById("tonearm");
+    const yukiAvatar = document.getElementById("yuki-avatar");
+    const floatingNotesLayer = document.getElementById("floating-notes-layer");
+
+    const btnPlay = document.getElementById("btn-play");
+    const iconPlay = document.getElementById("icon-play");
+    const iconPause = document.getElementById("icon-pause");
+
+    const scrubber = document.getElementById("progress-scrubber");
+    const currentTimeEl = document.getElementById("current-time");
+    const durationTimeEl = document.getElementById("duration-time");
+    const missingBadge = document.getElementById("missing-badge");
+
+    // Carousel elements
+    const cardsViewport = document.getElementById("cards-viewport");
+    const cardsTrack = document.getElementById("cards-track");
+    const deckCards = Array.from(document.querySelectorAll(".deck-card"));
+    const dotIndicators = Array.from(document.querySelectorAll(".dot-indicator"));
+    const deckLabel = document.getElementById("deck-label");
+    const btnPrevCard = document.getElementById("btn-prev-card");
+    const btnNextCard = document.getElementById("btn-next-card");
+    const btnSyncToggle = document.getElementById("btn-sync-toggle");
+
+    const cardTitles = [
+      "Frase destacada",
+      "Un pensamiento",
+      "Pequeño detalle",
+      "Para cerrar"
+    ];
+
+    let isSeeking = false;
+    let currentCardIndex = 0;
+    let autoSyncEnabled = true;
+    let noteInterval = null;
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, "0")}`;
+    }
+
+    function updateSyncButton() {
+      btnSyncToggle.setAttribute("aria-pressed", String(autoSyncEnabled));
+      btnSyncToggle.textContent = autoSyncEnabled ? "Auto-avance: activo" : "Auto-avance: manual";
+      btnSyncToggle.className = autoSyncEnabled
+        ? "text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-sky-100/80 text-sky-700 border border-sky-200/70 transition hover:bg-sky-200/70"
+        : "text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-white/70 text-slate-500 border border-slate-200/80 transition hover:bg-white";
+    }
+
+    function goToCard(index, isManual = false) {
+      const clamped = (index + deckCards.length) % deckCards.length;
+      if (isManual && autoSyncEnabled) {
+        autoSyncEnabled = false;
+        updateSyncButton();
+      }
+      currentCardIndex = clamped;
+      cardsTrack.style.transform = `translateX(-${clamped * 100}%)`;
+      deckCards.forEach((card, i) => {
+        card.classList.toggle("is-active", i === clamped);
+      });
+      dotIndicators.forEach((dot, i) => {
+        const active = i === clamped;
+        dot.classList.toggle("w-6", active);
+        dot.classList.toggle("w-2", !active);
+        dot.classList.toggle("bg-sky-500", active);
+        dot.classList.toggle("bg-slate-300", !active);
+      });
+      deckLabel.textContent = `${clamped + 1} / ${deckCards.length} · ${cardTitles[clamped]}`;
+    }
+
+    function spawnFloatingNote() {
+      const symbols = ["♪", "♫", "✦", "✧"];
+      const el = document.createElement("span");
+      el.className = "floating-note";
+      el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      el.style.left = `${18 + Math.random() * 64}%`;
+      el.style.bottom = `${18 + Math.random() * 32}%`;
+      el.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 44}px`);
+      el.style.fontSize = `${12 + Math.random() * 8}px`;
+      floatingNotesLayer.appendChild(el);
+      setTimeout(() => el.remove(), 2900);
+    }
+
+    function setPlayingVisuals(playing) {
+      vinylDisc.classList.toggle("is-playing", playing);
+      tonearm.classList.toggle("is-playing", playing);
+      yukiAvatar.classList.toggle("is-playing", playing);
+      iconPlay.classList.toggle("hidden", playing);
+      iconPause.classList.toggle("hidden", !playing);
+
+      if (playing && !noteInterval) {
+        spawnFloatingNote();
+        noteInterval = setInterval(spawnFloatingNote, 1150);
+      } else if (!playing && noteInterval) {
+        clearInterval(noteInterval);
+        noteInterval = null;
+      }
+    }
+
+    btnPrevCard.addEventListener("click", () => goToCard(currentCardIndex - 1, true));
+    btnNextCard.addEventListener("click", () => goToCard(currentCardIndex + 1, true));
+
+    dotIndicators.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const idx = Number(dot.dataset.index);
+        goToCard(idx, true);
+      });
+    });
+
+    btnSyncToggle.addEventListener("click", () => {
+      autoSyncEnabled = !autoSyncEnabled;
+      updateSyncButton();
+      if (autoSyncEnabled && audio.duration) {
+        const ratio = audio.currentTime / audio.duration;
+        const target = Math.min(deckCards.length - 1, Math.floor(ratio * deckCards.length));
+        goToCard(target, false);
+      }
+    });
+
+    // Touch swipe support on cards viewport
+    cardsViewport.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    cardsViewport.addEventListener("touchend", (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 38) {
+        if (diff > 0) {
+          goToCard(currentCardIndex + 1, true);
+        } else {
+          goToCard(currentCardIndex - 1, true);
+        }
+      }
+    }, { passive: true });
+
+    btnPlay.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().catch(() => {
+          setPlayingVisuals(false);
+          missingBadge.classList.remove("hidden");
+        });
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      setPlayingVisuals(true);
+      missingBadge.classList.add("hidden");
+    });
+
+    audio.addEventListener("pause", () => {
+      setPlayingVisuals(false);
+    });
+
+    audio.addEventListener("canplay", () => {
+      missingBadge.classList.add("hidden");
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durationTimeEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      if (isSeeking || !audio.duration) return;
+      const ratio = audio.currentTime / audio.duration;
+      scrubber.value = ratio * 100;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+
+      if (autoSyncEnabled) {
+        const targetIndex = Math.min(deckCards.length - 1, Math.floor(ratio * deckCards.length));
+        if (targetIndex !== currentCardIndex) {
+          goToCard(targetIndex, false);
+        }
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      setPlayingVisuals(false);
+      scrubber.value = 0;
+      currentTimeEl.textContent = "0:00";
+      if (autoSyncEnabled) {
+        goToCard(deckCards.length - 1, false);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      setPlayingVisuals(false);
+      missingBadge.classList.remove("hidden");
+    });
+
+    scrubber.addEventListener("input", () => {
+      isSeeking = true;
+      if (audio.duration) {
+        currentTimeEl.textContent = formatTime((scrubber.value / 100) * audio.duration);
+      }
+    });
+
+    scrubber.addEventListener("change", () => {
+      if (audio.duration) {
+        audio.currentTime = (scrubber.value / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+  </script>
+</body>
+</html>
