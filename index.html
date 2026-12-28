@@ -3,17 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Tu Radio Matutina — Vivo</title>
-  <!-- Open Graph / WhatsApp link preview meta tags -->
-  <meta property="og:title" content="Tu Radio Matutina — Vivo" />
-  <meta property="og:description" content="Una canción tranquila y unas notas para escuchar sin prisas." />
-  <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#d6e8ff" />
+  <title>Tu Radio Matutina</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --accent: #0ea5e9;
+      --accent-dark: #0284c7;
+      --accent-soft: rgba(186, 230, 253, 0.78);
+      --accent-soft-border: rgba(125, 211, 252, 0.75);
+      --accent-shadow: rgba(14, 165, 233, 0.30);
+      --vinyl-label: linear-gradient(135deg, #bae6fd 0%, #7dd3fc 55%, #93c5fd 100%);
+      --orb-1: rgba(186, 230, 253, 0.58);
+      --orb-2: rgba(191, 219, 254, 0.52);
+      --orb-3: rgba(197, 224, 255, 0.60);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -23,18 +30,9 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100svh;
       background: linear-gradient(160deg, #eaf4ff 0%, #d6e8ff 50%, #c5e0ff 100%);
+      transition: background 0.9s ease;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       overflow-x: hidden;
-    }
-
-    /* Gentle floating pastel blur orbs */
-    @keyframes floatOrb {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(12px, -16px) scale(1.06); }
-    }
-
-    .ambient-orb {
-      animation: floatOrb 12s ease-in-out infinite;
     }
 
     .font-serif-editorial {
@@ -45,161 +43,142 @@
       background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 20px 45px -20px rgba(30, 64, 115, 0.18), 0 4px 12px rgba(255, 255, 255, 0.6) inset;
     }
 
-    /* Animated vinyl record */
-    @keyframes spinVinyl {
+    @keyframes float-orb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(12px, -16px) scale(1.06); }
+    }
+    .ambient-orb {
+      animation: float-orb 11s ease-in-out infinite;
+    }
+
+    @keyframes spin-vinyl {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-
     .vinyl-disc {
-      animation: spinVinyl 11s linear infinite;
+      animation: spin-vinyl 9s linear infinite;
       animation-play-state: paused;
     }
-
     .vinyl-disc.is-playing {
       animation-play-state: running;
     }
 
-    /* Moving tonearm */
     .tonearm {
       transform-origin: 82% 18%;
-      transform: rotate(-24deg);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-18deg);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-
     .tonearm.is-playing {
-      transform: rotate(3deg);
+      transform: rotate(0deg);
     }
 
-    /* Gentle bobbing for Yuki while music plays */
-    @keyframes yukiBob {
+    @keyframes yuki-bob {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-4px) rotate(-1.5deg); }
+      50% { transform: translateY(-3px) rotate(1.5deg); }
     }
-
     .yuki-avatar.is-playing {
-      animation: yukiBob 2.4s ease-in-out infinite;
+      animation: yuki-bob 2.2s ease-in-out infinite;
     }
 
-    /* Custom range slider for audio progress */
-    input[type="range"].scrubber {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
+    @keyframes note-float {
+      0% { transform: translate(0, 0) scale(0.75); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translate(var(--drift-x, 12px), -58px) scale(1.1); opacity: 0; }
     }
-
-    input[type="range"].scrubber::-webkit-slider-runnable-track {
-      height: 6px;
-      border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.32);
-    }
-
-    input[type="range"].scrubber::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      margin-top: -4px;
-      border-radius: 9999px;
-      background: #38bdf8;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      transition: transform 0.15s ease;
-    }
-
-    input[type="range"].scrubber:active::-webkit-slider-thumb {
-      transform: scale(1.2);
-    }
-
-    input[type="range"].scrubber::-moz-range-track {
-      height: 6px;
-      border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.32);
-    }
-
-    input[type="range"].scrubber::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background: #38bdf8;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-    }
-
-    /* Subtle floating musical notes / sparkles while audio plays */
-    @keyframes floatNote {
-      0% {
-        opacity: 0;
-        transform: translate(0, 12px) scale(0.75) rotate(-8deg);
-      }
-      20% {
-        opacity: 0.78;
-      }
-      80% {
-        opacity: 0.55;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--drift-x, 16px), -68px) scale(1.08) rotate(12deg);
-      }
-    }
-
     .floating-note {
       position: absolute;
+      color: var(--accent);
       pointer-events: none;
-      color: #0284c7;
-      font-size: 15px;
-      line-height: 1;
-      opacity: 0;
-      animation: floatNote 2.8s ease-out forwards;
-      filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.35));
+      animation: note-float 2.8s ease-out forwards;
+      text-shadow: 0 2px 8px var(--accent-shadow);
     }
 
-    /* Dynamic card deck transitions */
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.32);
+      outline: none;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px var(--accent-shadow);
+      cursor: pointer;
+      transition: background 0.45s ease, box-shadow 0.45s ease;
+    }
+
+    .theme-text {
+      color: var(--accent-dark);
+      transition: color 0.45s ease;
+    }
+    .theme-bg {
+      background-color: var(--accent);
+      box-shadow: 0 10px 22px -6px var(--accent-shadow);
+      transition: background-color 0.45s ease, box-shadow 0.45s ease;
+    }
+    .theme-bg:hover {
+      background-color: var(--accent-dark);
+    }
+    .theme-soft {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-dark);
+      transition: background-color 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+    }
+    .theme-border {
+      border-color: var(--accent);
+      transition: border-color 0.45s ease;
+    }
+    .theme-vinyl-label {
+      background: var(--vinyl-label);
+      transition: background 0.6s ease;
+    }
+    .theme-orb-1 { background-color: var(--orb-1); transition: background-color 0.9s ease; }
+    .theme-orb-2 { background-color: var(--orb-2); transition: background-color 0.9s ease; }
+    .theme-orb-3 { background-color: var(--orb-3); transition: background-color 0.9s ease; }
+
     .cards-viewport {
-      touch-action: pan-y;
       overflow: hidden;
+      touch-action: pan-y;
     }
-
     .cards-track {
       display: flex;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
       will-change: transform;
     }
-
     .deck-card {
       flex: 0 0 100%;
-      width: 100%;
-      opacity: 0.55;
-      transform: scale(0.96);
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.45;
+      transform: scale(0.97);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-
     .deck-card.is-active {
       opacity: 1;
       transform: scale(1);
     }
-
-    .dot-indicator {
-      transition: width 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
-    }
   </style>
 </head>
-<body class="relative text-slate-800 antialiased flex flex-col items-center justify-center px-4 py-8">
+<body class="flex items-center justify-center p-4 sm:p-6 text-slate-700">
 
   <!-- Soft Floating Ambient Orbs -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
-    <div class="ambient-orb absolute -top-16 -left-16 w-72 h-72 rounded-full bg-sky-200/55 blur-3xl"></div>
-    <div class="ambient-orb absolute bottom-8 -right-20 w-80 h-80 rounded-full bg-blue-200/50 blur-3xl" style="animation-delay: -5s;"></div>
-    <div class="ambient-orb absolute top-1/2 -left-12 w-56 h-56 rounded-full bg-[#c5e0ff]/60 blur-3xl" style="animation-delay: -8s;"></div>
+    <div class="ambient-orb theme-orb-1 absolute -top-16 -left-16 w-72 h-72 rounded-full blur-3xl"></div>
+    <div class="ambient-orb theme-orb-2 absolute bottom-8 -right-20 w-80 h-80 rounded-full blur-3xl" style="animation-delay: -5s;"></div>
+    <div class="ambient-orb theme-orb-3 absolute top-1/2 -left-12 w-56 h-56 rounded-full blur-3xl" style="animation-delay: -8s;"></div>
   </div>
 
-  <!-- Local HTML5 Audio Element for testing Vivo -->
+  <!-- Local HTML5 Audio Element -->
   <audio id="audioPlayer" src="vivo.mp3" preload="metadata"></audio>
 
   <main class="w-full max-w-md flex flex-col gap-5">
@@ -207,14 +186,14 @@
     <!-- Header with Yuki Illustration -->
     <header class="flex items-center justify-between gap-3 px-1">
       <div class="min-w-0">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600/90">
+        <p class="theme-text text-[11px] font-semibold uppercase tracking-[0.2em]">
           Para ti
         </p>
         <h1 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-slate-800 leading-tight">
-          Una canción hoy
+          Unas canciones hoy
         </h1>
         <p class="text-xs text-slate-500 mt-0.5">
-          Dale play y lee las tarjetas con calma.
+          Elige una, dale play y lee con calma.
         </p>
       </div>
 
@@ -243,12 +222,28 @@
     <!-- Single-Track Player Card -->
     <section class="glass-card rounded-3xl p-5 flex flex-col gap-5">
 
+      <!-- Track Selector Tabs -->
+      <div id="track-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist" aria-label="Seleccionar canción">
+        <button type="button" data-track="0" class="track-pill theme-bg px-2.5 py-2 rounded-xl text-[11px] font-semibold transition text-white shadow-sm">
+          Vivo
+        </button>
+        <button type="button" data-track="1" class="track-pill px-2.5 py-2 rounded-xl text-[11px] font-semibold transition bg-white/60 text-slate-600 hover:bg-white">
+          Puente
+        </button>
+        <button type="button" data-track="2" class="track-pill px-2.5 py-2 rounded-xl text-[11px] font-semibold transition bg-white/60 text-slate-600 hover:bg-white">
+          Trátame
+        </button>
+        <button type="button" data-track="3" class="track-pill px-2.5 py-2 rounded-xl text-[11px] font-semibold transition bg-white/60 text-slate-600 hover:bg-white">
+          ¿Si fuera ella?
+        </button>
+      </div>
+
       <!-- Track Title -->
       <div class="text-center">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-600">
+        <p id="track-artist" class="theme-text text-[11px] font-bold uppercase tracking-[0.18em]">
           Gustavo Cerati
         </p>
-        <h2 class="font-serif-editorial text-2xl font-semibold text-slate-800 leading-snug mt-0.5">
+        <h2 id="track-title" class="font-serif-editorial text-2xl font-semibold text-slate-800 leading-snug mt-0.5">
           Vivo
         </h2>
       </div>
@@ -272,7 +267,7 @@
             <div class="absolute inset-0 rounded-full bg-[conic-gradient(from_40deg,transparent_0deg,rgba(255,255,255,0.08)_45deg,transparent_90deg,transparent_220deg,rgba(255,255,255,0.08)_265deg,transparent_310deg)]"></div>
 
             <!-- Center Label -->
-            <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-sky-200 via-sky-300 to-blue-300 border-2 border-white/80 shadow-inner flex flex-col items-center justify-center text-center px-1">
+            <div class="theme-vinyl-label relative w-16 h-16 rounded-full border-2 border-white/80 shadow-inner flex flex-col items-center justify-center text-center px-1">
               <div class="w-3 h-3 rounded-full bg-slate-900 border border-white/70"></div>
             </div>
           </div>
@@ -283,7 +278,7 @@
             <circle cx="82" cy="27" r="5" fill="#64748b"/>
             <path d="M82 27L76 92L64 114" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M82 27L76 92L64 114" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="57" y="109" width="12" height="18" rx="3" transform="rotate(28 63 118)" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+            <rect id="tonearm-head" x="57" y="109" width="12" height="18" rx="3" transform="rotate(28 63 118)" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
           </svg>
         </div>
       </div>
@@ -307,12 +302,23 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-center">
+        <div class="flex items-center justify-center gap-4">
+          <button
+            id="btn-prev-track"
+            type="button"
+            aria-label="Canción anterior"
+            class="w-10 h-10 rounded-full bg-white/75 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center shadow-sm active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+            </svg>
+          </button>
+
           <button
             id="btn-play"
             type="button"
             aria-label="Reproducir o pausar canción"
-            class="w-14 h-14 rounded-full bg-sky-500 hover:bg-sky-600 active:scale-95 text-white shadow-lg shadow-sky-500/30 flex items-center justify-center transition"
+            class="theme-bg w-14 h-14 rounded-full active:scale-95 text-white flex items-center justify-center transition"
           >
             <svg id="icon-play" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
               <path d="M8 5.14v14l11-7-11-7z"/>
@@ -321,11 +327,22 @@
               <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
             </svg>
           </button>
+
+          <button
+            id="btn-next-track"
+            type="button"
+            aria-label="Siguiente canción"
+            class="w-10 h-10 rounded-full bg-white/75 hover:bg-white border border-slate-200/80 text-slate-600 flex items-center justify-center shadow-sm active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+            </svg>
+          </button>
         </div>
 
         <!-- Missing File Reminder Badge -->
         <p id="missing-badge" class="hidden text-center text-[11.5px] font-medium text-amber-800 bg-amber-100/80 border border-amber-200/80 rounded-xl px-3 py-2">
-          Asegúrate de colocar <code class="font-semibold">vivo.mp3</code> en la misma carpeta que este archivo.
+          Asegúrate de colocar <code id="missing-filename" class="font-semibold">vivo.mp3</code> en la misma carpeta que este archivo.
         </p>
       </div>
     </section>
@@ -333,13 +350,13 @@
     <!-- Dynamic Interactive Card Carousel / Deck -->
     <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4" aria-label="Tarjetas de la canción">
       <div class="flex items-center justify-between gap-2">
-        <span id="deck-label" class="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-600">
+        <span id="deck-label" class="theme-text text-[10px] font-bold uppercase tracking-[0.2em]">
           1 / 4 · Frase destacada
         </span>
         <button
           id="btn-sync-toggle"
           type="button"
-          class="text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-sky-100/80 text-sky-700 border border-sky-200/70 transition hover:bg-sky-200/70"
+          class="theme-soft text-[10.5px] font-medium px-2.5 py-1 rounded-full border transition"
           aria-pressed="true"
         >
           Auto-avance: activo
@@ -349,47 +366,7 @@
       <!-- Swipeable viewport -->
       <div id="cards-viewport" class="cards-viewport rounded-2xl">
         <div id="cards-track" class="cards-track">
-
-          <!-- Card 1: Frase destacada -->
-          <article class="deck-card is-active px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
-            <blockquote class="font-serif-editorial italic text-[19px] sm:text-[20px] text-slate-800 leading-relaxed pl-3.5 border-l-2 border-sky-400">
-              “El fin de amar es sentirse más vivo.”
-            </blockquote>
-            <p class="text-xs font-medium text-slate-500 pl-3.5">
-              — Gustavo Cerati <span class="text-slate-400">(Vivo)</span>
-            </p>
-          </article>
-
-          <!-- Card 2: Un pensamiento (cariño) -->
-          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-2.5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Un pensamiento
-            </p>
-            <p class="text-[15px] text-slate-700 leading-relaxed">
-              Cariño, escuchar esta canción recuerda esa calma bonita de compartir el momento sin prisas, dejando que las cosas simplemente fluyan bien.
-            </p>
-          </article>
-
-          <!-- Card 3: Pequeño detalle (mi Nadia) -->
-          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-2.5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Pequeño detalle
-            </p>
-            <p class="text-[15px] text-slate-700 leading-relaxed">
-              No hace falta un motivo grande para dejar algo bonito sonando al empezar el día, mi Nadia. Solo pensé que esta vibra iba perfecto contigo.
-            </p>
-          </article>
-
-          <!-- Card 4: Cierre (cariño + exact signature) -->
-          <article class="deck-card px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
-            <p class="text-[15px] text-slate-700 leading-relaxed">
-              Ojalá lo que venga hoy sea tranquilo y ligero, cariño. Que la música te acompañe bien en todo lo que hagas.
-            </p>
-            <p class="font-serif-editorial italic text-[16px] text-slate-600 text-right pt-1">
-              Con mucho cariño, -P
-            </p>
-          </article>
-
+          <!-- Cards are dynamically rendered per track -->
         </div>
       </div>
 
@@ -407,7 +384,7 @@
         </button>
 
         <div class="flex items-center gap-2" role="tablist" aria-label="Indicadores de tarjeta">
-          <button type="button" class="dot-indicator h-2 w-6 rounded-full bg-sky-500" data-index="0" aria-label="Ver tarjeta 1"></button>
+          <button type="button" class="dot-indicator theme-bg h-2 w-6 rounded-full" data-index="0" aria-label="Ver tarjeta 1"></button>
           <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="1" aria-label="Ver tarjeta 2"></button>
           <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="2" aria-label="Ver tarjeta 3"></button>
           <button type="button" class="dot-indicator h-2 w-2 rounded-full bg-slate-300" data-index="3" aria-label="Ver tarjeta 4"></button>
@@ -427,17 +404,187 @@
     </section>
     <footer class="text-center text-[11.5px] text-slate-500/90 pb-2 px-2">
       <p class="font-serif-editorial italic">
-        Para Nadia: que hoy el día te trate tan bonito como tú haces sentir a quienes te rodean.
+        Para Nadia: que hoy el día te trate tan bonito como tú me haces sentir. Te quiero ❤️
       </p>
     </footer>
   </main>
 
   <script>
+    const TRACKS = [
+      {
+        title: "Vivo",
+        artist: "Gustavo Cerati",
+        src: "vivo.mp3",
+        bg: "linear-gradient(160deg, #eaf4ff 0%, #d6e8ff 50%, #c5e0ff 100%)",
+        theme: {
+          accent: "#0ea5e9",
+          accentDark: "#0284c7",
+          accentSoft: "rgba(186, 230, 253, 0.78)",
+          accentSoftBorder: "rgba(125, 211, 252, 0.75)",
+          accentShadow: "rgba(14, 165, 233, 0.30)",
+          vinylLabel: "linear-gradient(135deg, #bae6fd 0%, #7dd3fc 55%, #93c5fd 100%)",
+          orb1: "rgba(186, 230, 253, 0.58)",
+          orb2: "rgba(191, 219, 254, 0.52)",
+          orb3: "rgba(197, 224, 255, 0.60)"
+        },
+        cards: [
+          {
+            type: "quote",
+            text: "“El fin de amar es sentirse más vivo.”",
+            author: "— Gustavo Cerati",
+            song: "Vivo"
+          },
+          {
+            type: "note",
+            label: "Un pensamiento",
+            text: "Escuchar esta canción recuerda esa calma bonita de compartir el momento sin prisas, dejando que las cosas simplemente fluyan bien."
+          },
+          {
+            type: "note",
+            label: "Pequeño detalle",
+            text: "No hace falta un motivo grande para dejar algo bonito sonando al empezar el día. Solo pensé que esta vibra iba perfecto contigo, mi Nadia."
+          },
+          {
+            type: "closing",
+            text: "Ojalá lo que venga hoy sea tranquilo y ligero, cariño. Que la música te acompañe bien en todo lo que hagas.",
+            signature: "Con mucho cariño, -P"
+          }
+        ]
+      },
+      {
+        title: "Puente",
+        artist: "Gustavo Cerati",
+        src: "puente.mp3",
+        bg: "linear-gradient(160deg, #f3e8ff 0%, #e9d5ff 50%, #ddd6fe 100%)",
+        theme: {
+          accent: "#a855f7",
+          accentDark: "#7e22ce",
+          accentSoft: "rgba(233, 213, 255, 0.80)",
+          accentSoftBorder: "rgba(216, 180, 254, 0.85)",
+          accentShadow: "rgba(168, 85, 247, 0.28)",
+          vinylLabel: "linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 55%, #c4b5fd 100%)",
+          orb1: "rgba(233, 213, 255, 0.60)",
+          orb2: "rgba(221, 214, 254, 0.55)",
+          orb3: "rgba(243, 232, 255, 0.70)"
+        },
+        cards: [
+          {
+            type: "quote",
+            text: "“Usa el amor como un puente.”",
+            author: "— Gustavo Cerati",
+            song: "Puente"
+          },
+          {
+            type: "note",
+            label: "Un pensamiento",
+            text: "Cariño, me gusta pensar en cómo la música o una conversación tranquila acortan cualquier distancia y hacen que el día se sienta más cercano."
+          },
+          {
+            type: "note",
+            label: "Pequeño detalle",
+            text: "Si hoy el ritmo se pone un poco rápido, tómate unos minutos para respirar y disfrutar tus cosas a tu paso."
+          },
+          {
+            type: "closing",
+            text: "Gracias por estar ahí con esa buena energía tan tuya. Que tengas una mañana muy linda, Nadia.",
+            signature: "Con mucha paciencia, -P"
+          }
+        ]
+      },
+      {
+        title: "Trátame Suavemente",
+        artist: "Soda Stereo",
+        src: "tratame.mp3",
+        bg: "linear-gradient(160deg, #fff1f2 0%, #ffe4e6 50%, #fce7f3 100%)",
+        theme: {
+          accent: "#f43f5e",
+          accentDark: "#be123c",
+          accentSoft: "rgba(255, 228, 230, 0.85)",
+          accentSoftBorder: "rgba(253, 164, 175, 0.80)",
+          accentShadow: "rgba(244, 63, 94, 0.25)",
+          vinylLabel: "linear-gradient(135deg, #ffe4e6 0%, #fecdd3 55%, #fbcfe8 100%)",
+          orb1: "rgba(254, 205, 211, 0.55)",
+          orb2: "rgba(251, 207, 232, 0.55)",
+          orb3: "rgba(255, 228, 230, 0.68)"
+        },
+        cards: [
+          {
+            type: "quote",
+            text: "“Quiero que me trates suavemente.”",
+            author: "— Soda Stereo",
+            song: "Trátame Suavemente"
+          },
+          {
+            type: "note",
+            label: "Un pensamiento",
+            text: "Hay canciones que simplemente se sienten como un respiro. Esta tiene esa suavidad perfecta para escuchar sin mirar el reloj."
+          },
+          {
+            type: "note",
+            label: "Pequeño detalle",
+            text: "Ojalá hoy todo te vaya ligero, sin apuros y con razones pequeñas para sonreír, mi Nadia."
+          },
+          {
+            type: "closing",
+            text: "Que esta canción te acompañe bonito hoy, cariño. Aquí sigo para cuando quieras contarme cómo te fue.",
+            signature: "Con mucha emoción, -P"
+          }
+        ]
+      },
+      {
+        title: "Y, ¿Si Fuera Ella?",
+        artist: "Alejandro Sanz",
+        src: "y_si_fuera_ella.mp3",
+        bg: "linear-gradient(160deg, #ecfdf5 0%, #d1fae5 50%, #fef3c7 100%)",
+        theme: {
+          accent: "#10b981",
+          accentDark: "#047857",
+          accentSoft: "rgba(209, 250, 229, 0.85)",
+          accentSoftBorder: "rgba(110, 231, 183, 0.80)",
+          accentShadow: "rgba(16, 185, 129, 0.26)",
+          vinylLabel: "linear-gradient(135deg, #d1fae5 0%, #a7f3d0 55%, #fde68a 100%)",
+          orb1: "rgba(167, 243, 208, 0.52)",
+          orb2: "rgba(254, 243, 199, 0.58)",
+          orb3: "rgba(209, 250, 229, 0.65)"
+        },
+        cards: [
+          {
+            type: "quote",
+            text: "“Ella es como la luz de una mañana.”",
+            author: "— Alejandro Sanz",
+            song: "Y, ¿Si Fuera Ella?"
+          },
+          {
+            type: "note",
+            label: "Un pensamiento",
+            text: "Alejandro Sanz tiene esa forma especial de decir cosas simples que se quedan dando vueltas en la cabeza todo el día."
+          },
+          {
+            type: "note",
+            label: "Pequeño detalle",
+            text: "No podía faltar una de él aquí. Espero que al escucharla te saque al menos una sonrisa tranquila."
+          },
+          {
+            type: "closing",
+            text: "Disfruta mucho tu música y tu día, corazón. Me alegra poder compartir este ratito contigo.",
+            signature: "Con mucho amor, -P"
+          }
+        ]
+      }
+    ];
+
     const audio = document.getElementById("audioPlayer");
     const vinylDisc = document.getElementById("vinyl-disc");
     const tonearm = document.getElementById("tonearm");
+    const tonearmHead = document.getElementById("tonearm-head");
     const yukiAvatar = document.getElementById("yuki-avatar");
     const floatingNotesLayer = document.getElementById("floating-notes-layer");
+
+    const trackArtistEl = document.getElementById("track-artist");
+    const trackTitleEl = document.getElementById("track-title");
+    const trackPills = Array.from(document.querySelectorAll(".track-pill"));
+    const btnPrevTrack = document.getElementById("btn-prev-track");
+    const btnNextTrack = document.getElementById("btn-next-track");
 
     const btnPlay = document.getElementById("btn-play");
     const iconPlay = document.getElementById("icon-play");
@@ -447,11 +594,11 @@
     const currentTimeEl = document.getElementById("current-time");
     const durationTimeEl = document.getElementById("duration-time");
     const missingBadge = document.getElementById("missing-badge");
+    const missingFilename = document.getElementById("missing-filename");
 
     // Carousel elements
     const cardsViewport = document.getElementById("cards-viewport");
     const cardsTrack = document.getElementById("cards-track");
-    const deckCards = Array.from(document.querySelectorAll(".deck-card"));
     const dotIndicators = Array.from(document.querySelectorAll(".dot-indicator"));
     const deckLabel = document.getElementById("deck-label");
     const btnPrevCard = document.getElementById("btn-prev-card");
@@ -465,6 +612,8 @@
       "Para cerrar"
     ];
 
+    let deckCards = [];
+    let currentTrackIndex = 0;
     let isSeeking = false;
     let currentCardIndex = 0;
     let autoSyncEnabled = true;
@@ -472,6 +621,115 @@
     let touchStartX = 0;
     let touchEndX = 0;
 
+    function renderCardsForTrack(track) {
+      cardsTrack.innerHTML = track.cards.map((card, i) => {
+        const activeClass = i === 0 ? "is-active" : "";
+        if (card.type === "quote") {
+          return `
+            <article class="deck-card ${activeClass} px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
+              <blockquote class="font-serif-editorial italic text-[19px] sm:text-[20px] text-slate-800 leading-relaxed pl-3.5 border-l-2 theme-border">
+                ${card.text}
+              </blockquote>
+              <p class="text-xs font-medium text-slate-500 pl-3.5">
+                ${card.author} <span class="text-slate-400">(${card.song})</span>
+              </p>
+            </article>
+          `;
+        }
+        if (card.type === "closing") {
+          return `
+            <article class="deck-card ${activeClass} px-0.5 flex flex-col justify-center min-h-[146px] gap-3">
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                ${card.text}
+              </p>
+              <p class="font-serif-editorial italic text-[16px] text-slate-600 text-right pt-1">
+                ${card.signature}
+              </p>
+            </article>
+          `;
+        }
+        return `
+          <article class="deck-card ${activeClass} px-0.5 flex flex-col justify-center min-h-[146px] gap-2.5">
+            <p class="theme-text text-[10px] font-bold uppercase tracking-[0.18em]">
+              ${card.label}
+            </p>
+            <p class="text-[15px] text-slate-700 leading-relaxed">
+              ${card.text}
+            </p>
+          </article>
+        `;
+      }).join("");
+      deckCards = Array.from(cardsTrack.querySelectorAll(".deck-card"));
+    }
+
+    function applyTheme(track) {
+      const root = document.documentElement.style;
+      const t = track.theme;
+      document.body.style.background = track.bg;
+      root.setProperty("--accent", t.accent);
+      root.setProperty("--accent-dark", t.accentDark);
+      root.setProperty("--accent-soft", t.accentSoft);
+      root.setProperty("--accent-soft-border", t.accentSoftBorder);
+      root.setProperty("--accent-shadow", t.accentShadow);
+      root.setProperty("--vinyl-label", t.vinylLabel);
+      root.setProperty("--orb-1", t.orb1);
+      root.setProperty("--orb-2", t.orb2);
+      root.setProperty("--orb-3", t.orb3);
+      if (tonearmHead) {
+        tonearmHead.setAttribute("fill", t.accent);
+        tonearmHead.setAttribute("stroke", t.accentDark);
+      }
+    }
+
+    function loadTrack(index, autoplay = false) {
+      const clamped = (index + TRACKS.length) % TRACKS.length;
+      currentTrackIndex = clamped;
+      const track = TRACKS[clamped];
+
+      applyTheme(track);
+      trackArtistEl.textContent = track.artist;
+      trackTitleEl.textContent = track.title;
+      missingFilename.textContent = track.src;
+      missingBadge.classList.add("hidden");
+
+      trackPills.forEach((pill, i) => {
+        const active = i === clamped;
+        pill.className = active
+          ? "track-pill theme-bg px-2.5 py-2 rounded-xl text-[11px] font-semibold transition text-white shadow-sm"
+          : "track-pill px-2.5 py-2 rounded-xl text-[11px] font-semibold transition bg-white/60 text-slate-600 hover:bg-white";
+      });
+
+      audio.pause();
+      setPlayingVisuals(false);
+      audio.src = track.src;
+      audio.load();
+      scrubber.value = 0;
+      currentTimeEl.textContent = "0:00";
+      durationTimeEl.textContent = "0:00";
+
+      renderCardsForTrack(track);
+      goToCard(0, false);
+
+      if (autoplay) {
+        audio.play().catch(() => {
+          setPlayingVisuals(false);
+          missingBadge.classList.remove("hidden");
+        });
+      }
+    }
+
+    trackPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const idx = Number(pill.dataset.track);
+        loadTrack(idx, false);
+      });
+    });
+
+    btnPrevTrack.addEventListener("click", () => loadTrack(currentTrackIndex - 1, false));
+    btnNextTrack.addEventListener("click", () => loadTrack(currentTrackIndex + 1, false));
+    // Initialize first track theme and cards
+    applyTheme(TRACKS[0]);
+    renderCardsForTrack(TRACKS[0]);
     function formatTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
       const mins = Math.floor(seconds / 60);
@@ -483,7 +741,7 @@
       btnSyncToggle.setAttribute("aria-pressed", String(autoSyncEnabled));
       btnSyncToggle.textContent = autoSyncEnabled ? "Auto-avance: activo" : "Auto-avance: manual";
       btnSyncToggle.className = autoSyncEnabled
-        ? "text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-sky-100/80 text-sky-700 border border-sky-200/70 transition hover:bg-sky-200/70"
+        ? "theme-soft text-[10.5px] font-medium px-2.5 py-1 rounded-full border transition"
         : "text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-white/70 text-slate-500 border border-slate-200/80 transition hover:bg-white";
     }
 
@@ -502,7 +760,7 @@
         const active = i === clamped;
         dot.classList.toggle("w-6", active);
         dot.classList.toggle("w-2", !active);
-        dot.classList.toggle("bg-sky-500", active);
+        dot.classList.toggle("theme-bg", active);
         dot.classList.toggle("bg-slate-300", !active);
       });
       deckLabel.textContent = `${clamped + 1} / ${deckCards.length} · ${cardTitles[clamped]}`;
